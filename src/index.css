@@ -7,6 +7,18 @@
    ==================================================== */
 
 @theme {
+  --color-primary-50: #f0fdf4;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-800: #166534;
+  --color-success-100: #dcfce7;
+  --color-success-800: #166534;
+  --color-warning-100: #fef3c7;
+  --color-warning-800: #92400e;
+  --color-error-100: #fee2e2;
+  --color-error-800: #991b1b;
   /* Brand colors */
   --color-brand-50: #f0fdf4;
   --color-brand-100: #dcfce7;
@@ -98,8 +110,6 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-surface-muted);
-  color: var(--color-neutral-900);
   line-height: 1.5;
 }
 

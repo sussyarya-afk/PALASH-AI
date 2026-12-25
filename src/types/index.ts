@@ -5,7 +5,7 @@
 // --------------------------------------------------
 // Language
 // --------------------------------------------------
-export type LanguageId = 'mr' | 'sat' | 'en';
+export type LanguageId = 'sat';
 
 export interface Language {
   id: LanguageId;
@@ -80,6 +80,9 @@ export interface LessonSection {
 }
 
 export interface Lesson {
+  revision?: number;
+  draftContent?: LessonDraftContent;
+  offlineAudio?: Blob;
   id: string;
   title: string;
   languageId: LanguageId;
@@ -94,6 +97,14 @@ export interface Lesson {
   isOfflineAvailable: boolean;
   authorId: string;
   estimatedDuration: number; // minutes
+}
+
+export interface LessonDraftContent {
+  title: string;
+  objectives: string[];
+  steps: string[];
+  activities: string[];
+  quiz: { question: string; answer: string }[];
 }
 
 // --------------------------------------------------

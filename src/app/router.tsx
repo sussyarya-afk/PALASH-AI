@@ -1,11 +1,21 @@
 import React from 'react';
-import { createBrowserRouter, RouterProvider, Navigate, Outlet } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom';
 import { RootLayout } from '@/components/layout/RootLayout';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { NotFoundPage } from '@/components/common/NotFoundPage';
+import { CreateLessonPage } from '@/features/lessons/CreateLessonPage';
+import { GenerateLessonPage } from '@/features/lessons/GenerateLessonPage';
+import { StudentsPage } from '@/features/students/StudentsPage';
+import { LessonsPage } from '@/features/lessons/LessonsPage';
+import { LessonDetailPage } from '@/features/lessons/LessonDetailPage';
+import { ProgressPage } from '@/features/progress/ProgressPage';
+import { OfflinePage } from '@/features/offline/OfflinePage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
+import { LandingPage } from '@/features/landing/LandingPage';
+import { IS_MOCK_MODE } from '@/services/api';
 
 const router = createBrowserRouter([
   {
@@ -15,7 +25,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/dashboard" replace />,
+        element: <LandingPage />,
       },
       {
         path: 'login',
@@ -31,18 +41,18 @@ const router = createBrowserRouter([
                 path: 'dashboard',
                 element: <DashboardPage />,
               },
-              // Placeholder for future routes
-              { path: 'lessons', element: <div>Lessons Page</div> },
-              { path: 'lessons/create', element: <div>Create Lesson Page</div> },
-              { path: 'students', element: <div>Students Page</div> },
-              { path: 'progress', element: <div>Progress Page</div> },
-              { path: 'offline', element: <div>Offline Library Page</div> },
-              { path: 'settings', element: <div>Settings Page</div> },
+              { path: 'lessons', element: <LessonsPage /> },
+              { path: 'lessons/create', element: <CreateLessonPage /> },
+              { path: 'lessons/generate', element: <GenerateLessonPage /> },
+              { path: 'lessons/:id', element: <LessonDetailPage /> },
+              ...(IS_MOCK_MODE ? [
+                { path: 'students', element: <StudentsPage /> },
+                { path: 'progress', element: <ProgressPage /> },
+              ] : []),
+              { path: 'offline', element: <OfflinePage /> },
+              { path: 'settings', element: <SettingsPage /> },
             ],
           },
-          // Child learning screens (no dashboard layout)
-          { path: 'activities/:id', element: <div>Child Activity Page</div> },
-          { path: 'assessment/:id', element: <div>Assessment Page</div> },
         ],
       },
     ],

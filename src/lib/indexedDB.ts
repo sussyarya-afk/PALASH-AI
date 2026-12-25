@@ -4,6 +4,7 @@
  * Architecture ready for future backend sync.
  * Uses the `idb` library for a clean Promise-based API.
  */
+import { isSupportedLanguage } from '@/data/languages';
 import { openDB, type IDBPDatabase } from 'idb';
 import type { Lesson, AssessmentResult, StudentProgress, SyncQueueItem } from '@/types';
 
@@ -82,12 +83,13 @@ export async function saveLessonOffline(lesson: Lesson): Promise<void> {
 
 export async function getOfflineLessons(): Promise<Lesson[]> {
   const db = await getDB();
-  return db.getAll('lessons');
+  return (await db.getAll('lessons')).filter(lesson => isSupportedLanguage(lesson.languageId));
 }
 
 export async function getOfflineLesson(id: string): Promise<Lesson | undefined> {
   const db = await getDB();
-  return db.get('lessons', id);
+  const lesson = await db.get('lessons', id);
+  return lesson && isSupportedLanguage(lesson.languageId) ? lesson : undefined;
 }
 
 export async function removeOfflineLesson(id: string): Promise<void> {

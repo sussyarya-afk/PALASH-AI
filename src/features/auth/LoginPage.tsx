@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card';
 import { BookOpen } from 'lucide-react';
+import { IS_MOCK_MODE } from '@/services/api';
 
 export function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,8 +15,7 @@ export function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await login(email, password);
-    navigate('/dashboard');
+    if (await login(email, password)) navigate('/dashboard', { replace: true });
   };
 
   const handleDemoLogin = () => {
@@ -46,7 +46,7 @@ export function LoginPage() {
           <CardContent>
             <form className="space-y-6" onSubmit={handleSubmit}>
               {error && (
-                <div className="rounded-md bg-error-50 p-4">
+                <div role="alert" className="rounded-md bg-error-50 p-4">
                   <p className="text-sm text-error-700">{error}</p>
                 </div>
               )}
@@ -71,25 +71,9 @@ export function LoginPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    name="remember-me"
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-neutral-300 text-brand-600 focus:ring-brand-500"
-                  />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-neutral-900">
-                    Remember me
-                  </label>
-                </div>
-
-                <div className="text-sm">
-                  <a href="#" className="font-medium text-brand-600 hover:text-brand-500">
-                    Forgot password?
-                  </a>
-                </div>
-              </div>
+              {!IS_MOCK_MODE && <p className="text-sm text-neutral-600">
+                Contact your school administrator if you need help with your password.
+              </p>}
 
               <div>
                 <Button type="submit" className="w-full" isLoading={isLoading}>
@@ -98,7 +82,7 @@ export function LoginPage() {
               </div>
             </form>
             
-            <div className="mt-6">
+            {IS_MOCK_MODE && <div className="mt-6">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-neutral-300" />
@@ -121,7 +105,7 @@ export function LoginPage() {
                   teacher@palash.ai / password123
                 </p>
               </div>
-            </div>
+            </div>}
           </CardContent>
         </Card>
       </div>

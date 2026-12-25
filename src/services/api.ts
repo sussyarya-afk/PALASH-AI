@@ -1,15 +1,10 @@
 /**
- * PALASH AI — API client abstraction
- *
- * This module is the single integration point between
- * the frontend and the future FastAPI backend.
- *
- * Currently returns mock data — no real HTTP calls are made.
- *
- * Future: set VITE_API_BASE_URL in .env to point at the backend.
+ * Credentialed requests to the teacher backend. Leave VITE_API_BASE_URL
+ * unset to run the frontend-only demonstration.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? null;
+const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+const API_BASE_URL = configuredUrl ? configuredUrl.replace(/\/$/, '') : null;
 
 export const IS_MOCK_MODE = API_BASE_URL === null;
 
@@ -24,8 +19,7 @@ export interface ApiResponse<T> {
 }
 
 /**
- * Base fetch wrapper — currently unused in mock mode.
- * Kept for future backend integration.
+ * Base JSON request wrapper.
  */
 export async function apiRequest<T>(
   path: string,
@@ -40,18 +34,42 @@ export async function apiRequest<T>(
   const url = `${API_BASE_URL}${path}`;
   const response = await fetch(url, {
     ...options,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...options?.headers,
     },
   });
 
-  const data = await response.json();
+  const data = response.status === 204 ? null : await response.json().catch(() => {
+    if (response.ok) throw new Error('The teacher API returned an unexpected response.');
+    return null;
+  });
 
   return {
     data,
     status: response.status,
     ok: response.ok,
-    message: data?.message,
+    message: typeof data?.detail === 'string' ? data.detail : data?.message,
   };
+}
+
+export async function backendJson<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const result = await apiRequest<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!result.ok) throw new Error(result.message || `Request failed (${result.status}). Check the submitted values and try again.`);
+  return result.data;
+}
+
+export async function backendAudio(path: string, revision: number): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ revision }),
+  });
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    throw new Error(failure?.detail || 'Narration could not be generated.');
+  }
+  return response.blob();
 }
